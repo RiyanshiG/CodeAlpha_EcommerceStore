@@ -1,0 +1,65 @@
+{% extends 'store/base.html' %}
+{% block title %}ShopWave — Find what you love{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section class="hero">
+  <h1>Find what you love</h1>
+  <p>Quality products, great prices — delivered to your door.</p>
+  <form class="hero-search" action="{% url 'home' %}" method="get">
+    <input type="text" name="search" placeholder="Search headphones, shoes, shirts…" value="{{ search|default:'' }}" />
+    <button type="submit">Search</button>
+  </form>
+</section>
+
+<main class="container" style="padding:2.5rem 0">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem">
+    <div>
+      <h2>{% if search %}Results for "{{ search }}"{% elif current_category %}{{ current_category }}{% else %}All products{% endif %}</h2>
+      <p style="color:var(--muted);font-size:.85rem;margin-top:.2rem">{{ total }} product{{ total|pluralize }}</p>
+    </div>
+  </div>
+
+  <!-- Category filters -->
+  <div class="filter-bar">
+    <a href="{% url 'home' %}" class="filter-btn {% if not current_category %}active{% endif %}">All</a>
+    {% for cat in categories %}
+      <a href="?category={{ cat.name }}" class="filter-btn {% if current_category == cat.name %}active{% endif %}">{{ cat.name }}</a>
+    {% endfor %}
+  </div>
+
+  {% if page_obj %}
+    <div class="products-grid">
+      {% for p in page_obj %}
+        <a class="product-card" href="{% url 'product_detail' p.pk %}">
+          <img class="product-img" src="{{ p.image_url }}" alt="{{ p.name }}" loading="lazy" />
+          <div class="product-info">
+            <div class="product-category">{{ p.category.name|default:"General" }}</div>
+            <div class="product-name">{{ p.name }}</div>
+            <div class="product-price">₹{{ p.price|floatformat:0 }}</div>
+            <div class="product-stock {% if p.stock == 0 %}out{% elif p.stock < 5 %}low{% endif %}">
+              {% if p.stock == 0 %}Out of stock{% elif p.stock < 5 %}Only {{ p.stock }} left{% else %}In stock{% endif %}
+            </div>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.paginator.num_pages > 1 %}
+      <div class="pagination">
+        {% for num in page_obj.paginator.page_range %}
+          <a class="page-btn {% if page_obj.number == num %}active{% endif %}"
+             href="?page={{ num }}{% if search %}&search={{ search }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}">{{ num }}</a>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% else %}
+    <div class="empty-state">
+      <div class="icon">🔍</div>
+      <h3>No products found</h3>
+      <p>Try a different search or category.</p>
+    </div>
+  {% endif %}
+</main>
+{% endblock %}

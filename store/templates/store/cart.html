@@ -1,0 +1,53 @@
+{% extends 'store/base.html' %}
+{% block title %}Your Cart — ShopWave{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <h1>Your cart</h1>
+  </div>
+
+  {% if items %}
+    <div class="card" style="max-width:700px">
+      {% for item in items %}
+        <div class="cart-item">
+          <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}" />
+          <div class="cart-item-info">
+            <div class="cart-item-name">{{ item.product.name }}</div>
+            <div class="cart-item-price">₹{{ item.product.price|floatformat:0 }} × {{ item.quantity }} = ₹{{ item.subtotal|floatformat:0 }}</div>
+            <div style="display:flex;gap:.5rem;margin-top:.5rem;align-items:center">
+              <form action="{% url 'update_cart' item.product.pk %}" method="post" style="display:flex;gap:.4rem;align-items:center">
+                {% csrf_token %}
+                <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.product.stock }}"
+                       style="width:60px;border:1px solid var(--border);border-radius:6px;padding:.3rem .5rem" />
+                <button type="submit" class="btn btn-sm btn-outline">Update</button>
+              </form>
+              <form action="{% url 'remove_from_cart' item.product.pk %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm" style="color:var(--danger);background:none;border:none">Remove</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+
+      <div class="cart-total">
+        <span>Total</span>
+        <span>₹{{ total|floatformat:0 }}</span>
+      </div>
+
+      <div style="display:flex;gap:.75rem">
+        <a href="{% url 'home' %}" class="btn btn-outline">Continue shopping</a>
+        <a href="{% url 'checkout' %}" class="btn btn-primary" style="flex:1;text-align:center">Proceed to checkout</a>
+      </div>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="icon">🛒</div>
+      <h3>Cart is empty</h3>
+      <p>Add some products to get started.</p>
+      <a href="{% url 'home' %}" class="btn btn-primary" style="margin-top:1rem">Start shopping</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

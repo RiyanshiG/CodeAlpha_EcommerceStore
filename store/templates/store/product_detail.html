@@ -1,0 +1,52 @@
+{% extends 'store/base.html' %}
+{% block title %}{{ product.name }} — ShopWave{% endblock %}
+
+{% block content %}
+<div class="container">
+  <nav style="font-size:.85rem;color:var(--muted);padding:1rem 0">
+    <a href="{% url 'home' %}">Home</a> ›
+    {% if product.category %}<a href="{% url 'home' %}?category={{ product.category.name }}">{{ product.category.name }}</a> › {% endif %}
+    {{ product.name }}
+  </nav>
+
+  <div class="product-layout">
+    <div>
+      <img class="product-main-img" src="{{ product.image_url }}" alt="{{ product.name }}" />
+    </div>
+    <div>
+      <div class="product-category">{{ product.category.name|default:"General" }}</div>
+      <div class="product-detail-name">{{ product.name }}</div>
+      <div class="product-detail-price">₹{{ product.price|floatformat:0 }}</div>
+      <p class="product-detail-desc">{{ product.description }}</p>
+
+      <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1.5rem">
+        {% if product.stock > 0 %}
+          <div style="font-size:.85rem">Status: <span style="color:var(--success);font-weight:600">In stock</span></div>
+          <div style="font-size:.85rem">Available: <span style="font-weight:600">{{ product.stock }} units</span></div>
+        {% else %}
+          <div style="font-size:.85rem">Status: <span style="color:var(--danger);font-weight:600">Out of stock</span></div>
+        {% endif %}
+      </div>
+
+      {% if product.stock > 0 %}
+        <form action="{% url 'add_to_cart' product.pk %}" method="post">
+          {% csrf_token %}
+          <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:1.5rem">
+            <label style="font-size:.9rem;font-weight:500">Quantity:</label>
+            <div class="qty-control">
+              <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" style="width:50px;border:1px solid var(--border);border-radius:6px;padding:.3rem"/>
+            </div>
+          </div>
+          <input type="hidden" name="next" value="{% url 'product_detail' product.pk %}" />
+          <div style="display:flex;gap:.75rem">
+            <button type="submit" class="btn btn-primary" style="flex:1">Add to cart</button>
+            <a href="{% url 'cart' %}" class="btn btn-outline">View cart</a>
+          </div>
+        </form>
+      {% else %}
+        <p style="color:var(--danger);font-weight:500">This product is currently out of stock.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

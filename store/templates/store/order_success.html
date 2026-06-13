@@ -1,0 +1,19 @@
+{% extends 'store/base.html' %}
+{% block title %}Order placed — ShopWave{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="success-screen card" style="max-width:480px;margin:2rem auto">
+    <div class="success-icon">✅</div>
+    <h2 style="margin-bottom:.5rem">Order placed!</h2>
+    <p style="color:var(--muted);margin-bottom:1.5rem">Your order has been confirmed and is being processed.</p>
+    <p style="font-size:.85rem;color:var(--muted);margin-bottom:1.5rem">
+      Order ID: <code style="background:var(--bg);padding:.2rem .5rem;border-radius:4px">#{{ order.id }}</code>
+    </p>
+    <div style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap">
+      <a href="{% url 'my_orders' %}" class="btn btn-primary">View my orders</a>
+      <a href="{% url 'home' %}" class="btn btn-outline">Continue shopping</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends 'store/base.html' %}
+{% block title %}Admin Panel — ShopWave{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top:2rem;padding-bottom:3rem">
+  <div class="page-header"><h1>Admin panel</h1></div>
+
+  <!-- Stats -->
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-label">Products</div><div class="stat-value">{{ products|length }}</div></div>
+    <div class="stat-card"><div class="stat-label">Total orders</div><div class="stat-value">{{ orders|length }}</div></div>
+    <div class="stat-card"><div class="stat-label">Revenue</div><div class="stat-value">₹{{ revenue|floatformat:0 }}</div></div>
+    <div class="stat-card"><div class="stat-label">Pending</div><div class="stat-value">{{ pending }}</div></div>
+  </div>
+
+  <div class="admin-tabs">
+    <button class="admin-tab active" onclick="showTab('products', this)">Products</button>
+    <button class="admin-tab" onclick="showTab('orders', this)">Orders</button>
+  </div>
+
+  <!-- Products tab -->
+  <div id="tab-products">
+    <div style="display:flex;justify-content:flex-end;margin-bottom:1rem">
+      <a href="{% url 'admin_product_add' %}" class="btn btn-primary">+ Add product</a>
+    </div>
+    <div style="overflow-x:auto;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)">
+      <table>
+        <thead><tr><th>Image</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for p in products %}
+            <tr>
+              <td><img class="table-img" src="{{ p.image_url }}" /></td>
+              <td>{{ p.name }}</td>
+              <td>{{ p.category.name|default:"—" }}</td>
+              <td>₹{{ p.price|floatformat:0 }}</td>
+              <td>{{ p.stock }}</td>
+              <td>
+                <a href="{% url 'admin_product_edit' p.pk %}" class="btn btn-sm btn-outline">Edit</a>
+                <form action="{% url 'admin_product_delete' p.pk %}" method="post" style="display:inline" onsubmit="return confirm('Delete {{ p.name }}? This cannot be undone.')">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-danger" style="margin-left:.5rem">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--muted)">No products yet</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Orders tab -->
+  <div id="tab-orders" style="display:none">
+    <div style="overflow-x:auto;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)">
+      <table>
+        <thead><tr><th>Order ID</th><th>Customer</th><th>Total</th><th>Status</th><th>Date</th><th>Update</th></tr></thead>
+        <tbody>
+          {% for o in orders %}
+            <tr>
+              <td style="font-size:.75rem;font-family:monospace">#{{ o.id }}</td>
+              <td>{{ o.user.first_name|default:o.user.username }}</td>
+              <td>₹{{ o.total_price|floatformat:0 }}</td>
+              <td><span class="badge badge-{{ o.status }}">{{ o.get_status_display }}</span></td>
+              <td>{{ o.created_at|date:"d M Y" }}</td>
+              <td>
+                <form action="{% url 'admin_order_status' o.pk %}" method="post" onchange="this.submit()">
+                  {% csrf_token %}
+                  <select name="status" class="form-input" style="padding:.3rem .5rem;width:130px;font-size:.8rem">
+                    {% for value, label in o.STATUS %}
+                      <option value="{{ value }}" {% if value == o.status %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                  </select>
+                </form>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--muted)">No orders yet</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+function showTab(tab, btn) {
+  document.getElementById('tab-products').style.display = tab === 'products' ? '' : 'none';
+  document.getElementById('tab-orders').style.display   = tab === 'orders'   ? '' : 'none';
+  document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+}
+</script>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends 'store/base.html' %}
+{% block title %}My Orders — ShopWave{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <h1>My orders</h1>
+    <p>Track and review your purchases.</p>
+  </div>
+
+  {% if orders %}
+    {% for order in orders %}
+      <div class="order-card">
+        <div class="order-header">
+          <div>
+            <div style="font-size:.8rem;color:var(--muted)">Order ID</div>
+            <div style="font-size:.85rem;font-family:monospace">#{{ order.id }}</div>
+          </div>
+          <span class="badge badge-{{ order.status }}">{{ order.get_status_display }}</span>
+          <div style="margin-left:auto;text-align:right">
+            <div style="font-size:.8rem;color:var(--muted)">{{ order.created_at|date:"d M Y" }}</div>
+            <div style="font-weight:700;color:var(--accent)">₹{{ order.total_price|floatformat:0 }}</div>
+          </div>
+        </div>
+        <div class="order-items-list">
+          {% for item in order.items.all %}
+            <div style="display:flex;align-items:center;gap:.5rem">
+              <img class="order-thumb" src="{{ item.image_url }}" alt="{{ item.name }}" />
+              <div>
+                <div style="font-size:.85rem;font-weight:500">{{ item.name }}</div>
+                <div style="font-size:.75rem;color:var(--muted)">Qty: {{ item.quantity }} × ₹{{ item.price|floatformat:0 }}</div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+        <div class="order-footer">
+          <div style="font-size:.85rem;color:var(--muted)">📍 {{ order.sh_city }}, {{ order.sh_state }}</div>
+          <div style="font-size:.85rem;color:var(--muted)">{{ order.payment_method }}</div>
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty-state">
+      <div class="icon">📦</div>
+      <h3>No orders yet</h3>
+      <p>When you place an order, it will appear here.</p>
+      <a href="{% url 'home' %}" class="btn btn-primary" style="margin-top:1rem">Start shopping</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
